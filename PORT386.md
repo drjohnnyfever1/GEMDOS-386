@@ -1574,3 +1574,68 @@ Instruction audit of the rebuilt kernels and the patched `CTEST.PRG` (text only;
 - Checked encodings include CMOV, BSWAP, CMPXCHG, XADD, INVLPG, CPUID, RDTSC, FCMOV, UD2 and SSE moves.
 
 `LICENSE` at the project root is GNU GPL v2.
+
+## Bootable 1.44 MB installer floppies (2026-12-26)
+
+`build/mkfloppy.sh` builds four FAT12 installer floppies:
+
+- `build/floppy.img` desktop, `INSTALL.PRG` built with `ARCH=i386 FPU=1`
+- `build/floppy_cli.img` CLI, `INSTALL.PRG` built with `ARCH=i386 FPU=1`
+- `build/floppy_softfloat.img` desktop, `INSTALL.PRG` built with `ARCH=i386 FPU=0`
+- `build/floppy_cli_softfloat.img` CLI, `INSTALL.PRG` built with `ARCH=i386 FPU=0`
+
+Each floppy has a FAT12 boot sector (`port386/floppy/floppy_boot.S`) and a stage-2 loader in reserved sectors 1..3 (`port386/floppy/floppy_stage2.S`). The loader reads `KERNEL.SYS` through the FAT12 chain with BIOS INT 13h CHS, loads it at 0x20000, enables A20, enters protected mode, copies it to 0x100000 and jumps there. The boot sector OEM name `GEM386FL` makes the kernel boot drive A: even when C: has a partition.
+
+`INSTALL.PRG` (`sdk/examples/installer/install.c`) identifies the primary IDE master with ATA IDENTIFY after `Super(0)`, reports LBA or CHS-only from word 49 bit 9, writes `HDDBOOT.BIN` plus an MBR partition table at LBA 0, writes the kernel at LBA 1, and formats FAT16 from LBA 960 with `AUTO` and `CTEST.PRG`. Raw sectors use BIOS `Rwabs` physical mode on unit 18. The kernel ATA driver uses CHS when the drive does not support LBA.
+
+The hard-disk boot sector (`port386/boot.S`) now loads the kernel with BIOS INT 13h CHS reads, so it works on CHS-only and LBA IDE drives.
+
+FAT12 bug fixed in `bdos/fsfat.c`: 12-bit FAT entries were assembled big-endian and the 386 build disables `swpw`, so any file longer than one cluster was read through the wrong chain. Programs larger than 512 bytes failed from floppy with error 65535. FAT12 entries are now converted to little-endian on PORT386.
+
+## DOS loader GEM386.EXE (2026-12-26)
+
+`build/mkdosload.sh` builds `build/dosload/GEM386.EXE` from `port386/dosload/gem386.S`.
+It is a 16-bit real-mode MZ program (32-byte header, no relocations) assembled with
+GNU `as` (`.code16` / `.code32`, `-march=i386`). It boots GEMDOS 386 from MS-DOS or
+FreeDOS on a normal FAT16 partition (for example partition 1 at LBA 63). The kernel
+is an ordinary file, so no raw kernel sectors and no repartitioning are needed.
+
+Usage at the DOS prompt:
+
+- `GEM386` loads `GEM386.SYS` from the current directory (desktop kernel).
+- `GEM386 GEMCLI.SYS` or `GEM386 C:\GEM386\CLI.SYS` loads the named kernel.
+- `GEM386 /?` prints usage.
+
+The default name is `GEM386.SYS`, not `KERNEL.SYS`, so it does not collide with
+FreeDOS's own `C:\KERNEL.SYS` on a shared root directory.
+
+What it does:
+
+1. Parses the PSP command tail (length at 80h, text at 81h).
+2. `SMSW`: if CR0.PE is set (V86, EMM386/QEMM), prints
+   `GEM386 requires real mode (boot without EMM386/memory managers).` and exits to DOS.
+3. Opens the kernel read-only (`INT 21h AH=3Dh`), gets its size by seeking to the end,
+   and rejects a missing, empty, or larger-than-7-MiB file.
+4. Enables A20 (port 92h, then the 8042) and checks it.
+5. Reads the file in 16 KiB chunks (`AH=3Fh`). After each chunk it disables interrupts,
+   enters 32-bit protected mode, copies the chunk to extended memory, returns through a
+   16-bit protected-mode code segment to real mode, and restores SS:SP.
+   Because DOS relocates the program, the flat protected-mode jump uses the linear
+   address of the entry point, and loader variables are accessed through a data
+   descriptor whose base is the load segment.
+6. Chunks are staged above the kernel's final home (aligned size past 0x100000) when
+   extended memory is large enough, so the HMA is overwritten only after the last DOS
+   call. Otherwise they are copied straight to 0x100000.
+7. Closes the file, disables interrupts, masks both PICs, enters protected mode,
+   moves a staged kernel down to 0x100000, and jumps there with flat selectors
+   0x08/0x10, the same state `boot.S` leaves.
+
+The kernel chooses C: when a hard-disk partition exists. The floppy-boot check only
+matches OEM name `GEM386FL` at 0x7C03, so a DOS hard-disk boot is not mistaken for a
+floppy boot. DOS FAT16 partition types 0x04, 0x06 and 0x0E are mounted.
+
+Verified in QEMU (i486, 16 MB) on a 32 MB disk with FreeDOS 1.3, partition 1 at LBA 63,
+FAT16: `GEM386 GEMCLI.SYS` reached EmuCON2 `C:\>`, `dir` listed the shared DOS and
+GEMDOS files, and `CTEST.PRG` ran in ring 3 and wrote `CTEST.TXT` and `CDATA.DAT`
+without damaging FreeDOS `KERNEL.SYS`. `GEM386` loaded `GEM386.SYS` and reached the
+EmuDesk desktop with DISK C.

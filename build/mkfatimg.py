@@ -1,6 +1,5 @@
 import struct, sys
-import os
-base=os.path.dirname(os.path.abspath(__file__))+'/'
+base='/workspace/gemdos386/build/'
 img=bytearray(open(base+'emucon/fat.img.clean','rb').read())
 boot=open(base+'boot.bin','rb').read()
 ker=open(base+sys.argv[3],'rb').read()

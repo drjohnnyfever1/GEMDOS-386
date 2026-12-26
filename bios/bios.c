@@ -851,6 +851,17 @@ void biosmain(void)
      */
     if (FIRST_BOOT)
         bootdev = blkdev_avail(DEFAULT_BOOTDEV) ? DEFAULT_BOOTDEV : FLOPPY_BOOTDEV;
+#ifdef PORT386
+    /* Floppy boot: the floppy boot sector (still at 0x7C00) has OEM name
+     * "GEM386FL".  Boot drive A: then, even if C: has a valid partition. */
+    {
+        const char *oem = (const char *)0x7C03;
+        if (oem[0]=='G' && oem[1]=='E' && oem[2]=='M' && oem[3]=='3' &&
+            oem[4]=='8' && oem[5]=='6' && oem[6]=='F' && oem[7]=='L' &&
+            blkdev_avail(FLOPPY_BOOTDEV))
+            bootdev = FLOPPY_BOOTDEV;
+    }
+#endif
 
 #if INITINFO_DURATION == 0
     show_initinfo = FALSE;

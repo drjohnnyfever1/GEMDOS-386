@@ -89,11 +89,18 @@ void clfix(CLNO cl, CLNO link, DMD *dm)
     if (spans)
         buf = getrec(recnum+1,dm->m_fatofd,0);
     f |= *buf;
+#ifdef PORT386
+    /* FAT12 bytes are little-endian; the assembly above is big-endian. */
+    f = (CLNO)(((f >> 8) & 0x00ff) | ((f << 8) & 0xff00));
+#endif
 
     /* update */
     swpw(f);
     f = (f & mask) | link;
     swpw(f);
+#ifdef PORT386
+    f = (CLNO)(((f >> 8) & 0x00ff) | ((f << 8) & 0xff00));
+#endif
 
     /* write back */
     buf = getrec(recnum,dm->m_fatofd,1) + offset;
@@ -144,6 +151,9 @@ CLNO getrealcl(CLNO cl, DMD *dm)
     if (dm->m_recsiz-offset == 1) /* content spans FAT sectors ... */
         buf = getrec(recnum+1,dm->m_fatofd,0);
     f |= *buf;
+#ifdef PORT386
+    f = (CLNO)(((f >> 8) & 0x00ff) | ((f << 8) & 0xff00));
+#endif
 
     swpw(f);
 

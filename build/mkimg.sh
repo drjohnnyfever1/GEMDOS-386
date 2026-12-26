@@ -5,7 +5,7 @@
 # usage: mkimg.sh [outfile] [NAME.EXT=hostfile ...]
 # The kernel sector count is stored at offset 436, outside the partition
 # table (offsets 446..509).
-cd "$(dirname "$0")/.."
+cd /workspace/gemdos386
 out=${1:-build/fat.img}
 shift || true
 objcopy -O binary build/link/k.elf build/link/kernel.bin

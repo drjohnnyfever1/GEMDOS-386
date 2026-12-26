@@ -5,7 +5,7 @@
 # usage: mkimg_cli.sh [outfile] [NAME.EXT=hostfile ...]
 # The kernel sector count is stored at offset 436, outside the partition
 # table (offsets 446..509).
-cd "$(dirname "$0")/.."
+cd /workspace/gemdos386
 out=${1:-build/fat_cli.img}
 shift || true
 python3 build/mkfatimg.py "$out" unused link_cli/kernel.bin "$@"

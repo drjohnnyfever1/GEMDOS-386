@@ -1,7 +1,7 @@
 #!/bin/bash
 # Dedicated GEMDOS CLI text-mode kernel: BIOS + BDOS + EmuCON2 + port386,
 # no AES, no EmuDesk, no VDI.  Output: build/link_cli/k.elf, kernel.bin
-cd "$(dirname "$0")/.."
+cd /workspace/gemdos386
 mkdir -p build/link_cli && rm -f build/link_cli/*.o
 C="gcc -m32 -march=i386 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -O2 -DPORT386 -DPORT386_TEXT_ONLY=1 -DTARGET_PRG -DUSE_STATIC_INLINES=0 -DCONF_WITH_BLITTER=0 -DWITH_AES=0 -DWITH_CLI=1 -DCONF_WITH_ICDRTC=0 -DCONF_WITH_MEGARTC=0 -DCONF_WITH_NVRAM=0 -DCONF_WITH_SCC=0 -DCONF_WITH_ACSI=0 -DCONF_WITH_IKBD_ACIA=0 -DCONF_WITH_MIDI_ACIA=0 -DCONF_WITH_CARTRIDGE=0 -DCONF_WITH_BLITTER=0 -DCONF_WITH_FDC=0 -DCONF_WITH_FORMAT=1 -Wno-int-conversion -Iport386 -Iinclude -Iaes -Ivdi -Ibios -Ibdos -Idesk"
 for f in $(grep '^OK' build/compile_results.txt | awk '{print $2}'); do

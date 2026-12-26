@@ -160,3 +160,21 @@ the dot).
 
 To build your own `.PRG` from C or assembly on Linux, use the GEMDOS 386
 Linux SDK (`gemdos386-linux-sdk.tar.gz`).
+
+## Boot from DOS with GEM386.EXE
+
+`GEM386.EXE` is a real-mode DOS program that starts GEMDOS 386 from MS-DOS or
+FreeDOS on a shared FAT16 partition. Copy `GEM386.EXE` and the kernel files onto
+the DOS drive. No repartitioning is needed.
+
+- `GEM386` loads `GEM386.SYS` (desktop) from the current directory.
+- `GEM386 GEMCLI.SYS` loads the CLI kernel. Any path is accepted.
+
+The default kernel name is `GEM386.SYS` so it does not overwrite FreeDOS's
+`C:\KERNEL.SYS`. Boot DOS without EMM386 or another V86 memory manager;
+`GEM386` refuses to run in V86 mode and returns to DOS.
+
+
+---
+
+Made with the assistance of Grok AI.

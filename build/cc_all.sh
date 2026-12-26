@@ -1,6 +1,6 @@
 #!/bin/bash
 # compile every EmuTOS C source for 386 and record result
-cd "$(dirname "$0")/.."
+cd /workspace/gemdos386
 DEF="${DEF:--DPORT386 -DTARGET_PRG}"
 EXTRA="$EXTRA -DUSE_STATIC_INLINES=0 -Wno-int-conversion -Wno-incompatible-pointer-types -DCONF_WITH_BLITTER=0 -DWITH_AES=1 -DWITH_CLI=0 -DCONF_WITH_ICDRTC=0 -DCONF_WITH_MEGARTC=0 -DCONF_WITH_NVRAM=0 -DCONF_WITH_SCC=0 -DCONF_WITH_ACSI=0 -DCONF_WITH_IKBD_ACIA=0 -DCONF_WITH_MIDI_ACIA=0 -DCONF_WITH_CARTRIDGE=0 -DCONF_WITH_BLITTER=0"
 out=build/compile_results.txt
