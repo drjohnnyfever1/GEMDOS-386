@@ -1,0 +1,48 @@
+/* string.h - freestanding string and memory routines for GEMDOS 386. */
+#ifndef _STRING_H
+#define _STRING_H
+
+#include <stddef.h>
+#include <sys/types.h>   /* ssize_t */
+
+void   *memcpy(void *dst, const void *src, size_t n);
+void   *memmove(void *dst, void const *src, size_t n);
+void   *memset(void *dst, int c, size_t n);
+int     memcmp(const void *a, const void *b, size_t n);
+void   *memchr(const void *s, int c, size_t n);
+
+size_t  strlen(const char *s);
+size_t  strnlen(const char *s, size_t maxlen);
+char   *strcpy(char *dst, const char *src);
+char   *strncpy(char *dst, const char *src, size_t n);
+char   *strcat(char *dst, const char *src);
+char   *strncat(char *dst, const char *src, size_t n);
+int     strcmp(const char *a, const char *b);
+int     strncmp(const char *a, const char *b, size_t n);
+int     strcasecmp(const char *a, const char *b);
+int     strncasecmp(const char *a, const char *b, size_t n);
+int     stricmp(const char *a, const char *b);    /* TOS/Pure C name */
+int     strnicmp(const char *a, const char *b, size_t n);
+char   *strchr(const char *s, int c);
+char   *strrchr(const char *s, int c);
+char   *strstr(const char *hay, const char *needle);
+size_t  strspn(const char *s, const char *accept);
+size_t  strcspn(const char *s, const char *reject);
+char   *strpbrk(const char *s, const char *accept);
+char   *strtok(char *s, const char *delim);
+char   *strtok_r(char *s, const char *delim, char **saveptr);
+char   *strdup(const char *s);
+char   *strndup(const char *s, size_t n);
+char   *strerror(int errnum);
+int     strerror_r(int errnum, char *buf, size_t buflen);
+size_t  strlcpy(char *dst, const char *src, size_t size);
+size_t  strlcat(char *dst, const char *src, size_t size);
+char   *strlwr(char *s);
+char   *strupr(char *s);
+void   *memccpy(void *dst, const void *src, int c, size_t n);
+
+char   *strrev(char *s);                          /* Pure C / Lattice C */
+char   *stpcpy(char *dst, const char *src);
+void    swab(const void *src, void *dst, ssize_t n);
+
+#endif /* _STRING_H */

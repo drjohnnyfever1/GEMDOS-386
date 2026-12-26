@@ -1,0 +1,45 @@
+GEMDOS 386 port - source build notes
+====================================
+
+This tree builds the desktop image (build/fat.img) and the CLI text-mode
+image (build/fat_cli.img) from source.
+
+Host requirements
+-----------------
+  gcc with 32-bit support (gcc -m32; on Debian/Ubuntu: gcc-multilib)
+  GNU binutils: as --32, ld -m elf_i386, objcopy
+  python3
+  make
+  mtools is only needed to inspect/modify the FAT16 partition, not to build
+
+Build commands (run from this directory)
+----------------------------------------
+  Desktop kernel + image:
+    bash build/link_all.sh && bash build/mkimg.sh
+      -> build/link/k.elf, build/link/kernel.bin, build/fat.img
+
+  CLI kernel + image:
+    bash build/link_cli.sh && bash build/mkimg_cli.sh
+      -> build/link_cli/k.elf, build/link_cli/kernel.bin, build/fat_cli.img
+
+  Linux SDK (C and assembly .PRG programs):
+    make -C sdk            # default: ARCH=i386, FPU=1 (hardware 387)
+    make -C sdk FPU=0      # software floating point (lib/libc_softfloat.a)
+
+Notes
+-----
+  * The build scripts locate the source tree relative to their own
+    location, so the tree can be unpacked anywhere.
+  * build/compile_results.txt lists the EmuTOS C sources compiled into the
+    kernels (lines starting with "OK"). Regenerate it with
+    "bash build/cc_all.sh" if sources are added or removed.
+  * build/boot.bin is the 512-byte boot sector, built from port386/boot.S:
+      gcc -m32 -c port386/boot.S -o build/boot.o
+      ld -m elf_i386 -T port386/boot.ld build/boot.o -o build/boot.bin
+  * build/emucon/fat.img.clean is the disk template: its FAT16 partition at
+    LBA 960 holds AUTO\ and CTEST.PRG. mkfatimg.py copies it and writes the
+    boot sector and kernel in front of the partition.
+  * build/ctest/ holds the CTEST.PRG sources (ctest.c, crt0.S, xsig.c,
+    mkprg.py). The copy already inside the template is what the images ship.
+  * obj/header.h is the generated EmuTOS header included by some sources.
+  * See PORT386.md for port details and sdk/README.md for the SDK.
